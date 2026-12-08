@@ -1,0 +1,33 @@
+{
+  "student_id": "STU-2026-090304-042",
+  "records": [
+    { "semester": 1, "discipline": "Информационные технологии и программирование", "control_type": "экзамен", "grade": 5 },
+    { "semester": 1, "discipline": "Введение во frontend разработку", "control_type": "зачёт", "grade": "зачёт" },
+    { "semester": 1, "discipline": "Введение в DevOps", "control_type": "экзамен", "grade": 4 },
+    { "semester": 1, "discipline": "Математический анализ", "control_type": "экзамен", "grade": 2 },
+    { "semester": 1, "discipline": "Физическая культура", "control_type": "зачёт", "grade": "незачёт" },
+    { "semester": 1, "discipline": "Иностранный язык", "control_type": "зачёт", "grade": null },
+    { "semester": 1, "discipline": "   ", "control_type": "экзамен", "grade": 5 },
+    { "semester": 1, "control_type": "экзамен", "grade": 4 },
+    {},
+    { "semester": 2, "discipline": "Алгоритмы и структуры данных", "control_type": "экзамен", "grade": 4 },
+    { "semester": 2, "discipline": "Базы данных", "control_type": "экзамен", "grade": 3 },
+    { "semester": 2, "discipline": "Проектная деятельность", "control_type": "зачёт", "grade": "зачёт" },
+    { "semester": 2, "discipline": "Дискретная математика", "control_type": "экзамен", "grade": 2 },
+    { "semester": 2, "discipline": "Физика", "control_type": "экзамен", "grade": 6 },
+    { "semester": 2, "discipline": "История России", "control_type": "экзамен", "grade": 0 },
+    { "semester": 2, "discipline": "Философия", "control_type": "экзамен", "grade": "отлично" },
+    { "semester": 3, "discipline": "Объектно-ориентированное программирование", "control_type": "экзамен", "grade": 5 },
+    { "semester": 3, "discipline": "Архитектура ЭВМ", "control_type": "экзамен", "grade": 4 },
+    { "semester": 3, "discipline": "Веб-технологии", "control_type": "экзамен", "grade": 4 },
+    { "semester": 3, "discipline": "Элективный курс по спорту", "control_type": "зачёт", "grade": " зачёт " },
+    { "semester": 3, "discipline": "Безопасность жизнедеятельности", "control_type": "зачёт", "grade": "НЕЗАЧЁТ" },
+    { "semester": 3, "discipline": "Численные методы", "control_type": "экзамен", "grade": 4.5 },
+    { "semester": 3, "discipline": "Логика", "control_type": "экзамен", "grade": "5" },
+    { "semester": 0, "discipline": "Нулевой семестр", "control_type": "экзамен", "grade": 5 },
+    { "semester": -1, "discipline": "Отрицательный семестр", "control_type": "экзамен", "grade": 5 },
+    { "semester": "3", "discipline": "Строковый семестр", "control_type": "экзамен", "grade": 5 },
+    { "semester": 4, "discipline": "Операционные системы", "control_type": "экзамен", "grade": 2 },
+    { "semester": 4, "discipline": "Компьютерные сети", "control_type": "зачёт", "grade": "незачёт" }
+  ]
+}
