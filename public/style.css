@@ -1,1 +1,317 @@
-/* TODO: добавьте стили и адаптивную вёрстку для виджета «Мои результаты» */
+:root {
+  --ink: #172e29;
+  --green: #00694e;
+  --line: #d5dfd6;
+  font-family: Inter, 'Segoe UI', Arial, sans-serif;
+  color: var(--ink);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f5f7f1;
+  color-scheme: light;
+}
+
+.mast {
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+
+.mast__inner,
+.page,
+.footer {
+  width: min(1060px, calc(100% - 32px));
+  margin: auto;
+}
+
+.mast__inner,
+.footer,
+.period {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mast__inner {
+  height: 68px;
+  font-size: 0.85rem;
+}
+
+.mast__brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 1.55rem;
+  letter-spacing: -0.06em;
+}
+
+.mast__brand i {
+  background: var(--green);
+  color: #e1ff9f;
+  border-radius: 12px 12px 12px 3px;
+  padding: 0 10px 4px;
+  font: bold italic 30px Georgia;
+}
+
+.page {
+  padding: 36px 0 42px;
+  min-height: 75vh;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.68rem;
+  font-weight: 750;
+  color: #486659;
+  margin: 0 0 9px;
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  font-size: clamp(2.4rem, 6vw, 4.7rem);
+  line-height: 1.05;
+  letter-spacing: -0.065em;
+  margin-bottom: 12px;
+}
+
+h2 {
+  font-size: 1.45rem;
+  letter-spacing: -0.04em;
+  margin-bottom: 14px;
+}
+
+code {
+  color: #466454;
+  font-size: 0.82rem;
+}
+
+.period {
+  border-top: 1px solid var(--line);
+  margin: 24px 0 18px;
+  padding-top: 18px;
+  font-weight: 600;
+}
+
+.period select,
+button {
+  background: white;
+  border: 1px solid #9cad9f;
+  border-radius: 9px;
+  color: var(--ink);
+  padding: 11px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid #7550cd;
+  outline-offset: 3px;
+}
+
+.overview {
+  display: grid;
+  gap: 12px;
+}
+
+.score,
+.progress,
+.journal {
+  border-radius: 20px;
+  padding: 24px;
+}
+
+.score {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: #075843;
+  color: white;
+}
+
+.score__orbit {
+  position: absolute;
+  z-index: -1;
+  right: -65px;
+  top: -35px;
+  width: 210px;
+  height: 300px;
+  transform: rotate(36deg);
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    ellipse at center,
+    transparent 0 7px,
+    #87d99d88 8px 9px,
+    transparent 10px 14px
+  );
+  mask-image: linear-gradient(90deg, transparent, #000 50%);
+}
+
+.score__number {
+  margin: 12px 0;
+  color: #d0f0b3;
+}
+
+.score__number b {
+  font-size: clamp(3.4rem, 7vw, 5rem);
+  letter-spacing: -0.075em;
+  color: #e0ffab;
+}
+
+.progress,
+.journal {
+  background: #fff;
+  border: 1px solid var(--line);
+}
+
+.progress strong {
+  font-size: 2rem;
+}
+
+.progress progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  accent-color: var(--green);
+  margin: 14px 0;
+}
+
+.journal {
+  margin-top: 16px;
+}
+
+.journal ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.journal__row {
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  animation: arrive 0.32s ease-out;
+}
+
+.journal__subject {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.journal__subject small {
+  display: block;
+  font-weight: 400;
+  color: #566b61;
+  margin-top: 4px;
+}
+
+.journal__grade {
+  background: #e8f4dc;
+  color: #315632;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-weight: 650;
+}
+
+.journal__grade--debt {
+  background: #fbe9dd;
+  color: #844025;
+}
+
+.footer {
+  border-top: 1px solid var(--line);
+  padding: 20px 0;
+  font-size: 0.8rem;
+  color: #486659;
+}
+
+.footer span {
+  text-align: right;
+}
+
+#status:not(:empty) {
+  border: 1px solid var(--line);
+  padding: 22px;
+  border-radius: 16px;
+  background: white;
+}
+
+#status:empty {
+  margin: 0;
+}
+
+#status[data-mode='loading']::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: var(--green);
+  animation: pulse 1s infinite alternate;
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.3;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+
+@media (min-width: 700px) {
+  .page {
+    padding-top: 48px;
+  }
+
+  .page__heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .overview {
+    grid-template-columns: 1.45fr 1fr;
+  }
+
+  .score,
+  .progress,
+  .journal {
+    padding: 28px 32px;
+  }
+
+  .score__orbit {
+    width: 280px;
+  }
+
+  .journal__row {
+    padding: 13px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before {
+    animation: none !important;
+  }
+}
