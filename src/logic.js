@@ -1,59 +1,83 @@
+/** Сохраняет числовые оценки числами и приводит текстовые статусы к единому виду. */
+export function normalizeGrade(grade) {
+  return typeof grade === 'string' ? grade.trim().toLowerCase() : grade;
+}
+
 /**
- * Проверяет, является ли запись об оценке корректной и полной.
- * Валидная запись:
- * - объект (не null и не массив);
- * - discipline — непустая строка (после trim());
- * - semester — целое положительное число (> 0);
- * - grade — либо целое число от 2 до 5, либо строка "зачёт" / "незачёт" (без учёта регистра и пробелов).
- *
+ * Проверяет дисциплину, положительный целый семестр и оценку по шкале кейса.
  * @param {unknown} record
  * @returns {boolean}
  */
 export function isValidRecord(record) {
-  // TODO: реализовать проверку записи
-  return false;
+  if (!record || typeof record !== 'object' || Array.isArray(record)) return false;
+
+  const { semester, discipline } = record;
+  if (!Number.isInteger(semester) || semester <= 0) return false;
+  if (typeof discipline !== 'string' || discipline.trim() === '') return false;
+
+  const grade = normalizeGrade(record.grade);
+  return (
+    (Number.isInteger(grade) && grade >= 2 && grade <= 5) ||
+    grade === 'зачёт' ||
+    grade === 'незачёт'
+  );
 }
 
 /**
- * Возвращает true, если валидная запись является академической задолженностью
- * (числовая оценка ниже 3 или статус "незачёт").
- *
+ * Определяет задолженность для валидной записи.
  * @param {object} record
  * @returns {boolean}
  */
 export function isDebt(record) {
-  // TODO: реализовать проверку задолженности
-  return false;
+  const grade = normalizeGrade(record?.grade);
+  return grade === 2 || grade === 'незачёт';
+}
+
+function summarize(semester, validRecords) {
+  const passedRecords = validRecords.filter((record) => !isDebt(record));
+  let sum = 0;
+  let count = 0;
+  for (const { grade } of passedRecords) {
+    if (typeof grade === 'number') {
+      sum += grade;
+      count++;
+    }
+  }
+  // Зачёт остаётся среди сданных дисциплин, но не входит в знаменатель.
+  const averageGrade = count === 0 ? null : Number((sum / count).toFixed(2));
+  return { semester, passedRecords, averageGrade };
 }
 
 /**
- * Обрабатывает массив записей за конкретный семестр (базовый уровень):
- * - отбрасывает неполные/повреждённые записи;
- * - исключает задолженности (оценка < 3 или "незачёт");
- * - считает средний балл по числовым оценкам (3, 4, 5), округлённый до 2 знаков после запятой
- *   (если числовых оценок без долгов нет — averageGrade должен быть null).
- *
+ * Возвращает сданные дисциплины и средний балл за выбранный семестр.
+ * Если числовых оценок от 3 до 5 нет, средний равен null.
  * @param {Array} records
  * @param {number} semester
  * @returns {{ semester: number, passedRecords: Array, averageGrade: number | null }}
  */
 export function calculateSemesterStats(records, semester) {
-  // TODO: реализовать расчёт статистики за семестр
-  return {
-    semester,
-    passedRecords: [],
-    averageGrade: null
-  };
+  const rows = Array.isArray(records)
+    ? records.filter((record) => isValidRecord(record) && record.semester === semester)
+    : [];
+  return summarize(semester, rows);
 }
 
 /**
- * Формирует сводку по всем семестрам, присутствующим в валидных записях (продвинутый уровень).
- * Ключи объекта — номера семестров, значения — результат calculateSemesterStats.
- *
+ * Группирует валидные записи по семестрам, включая периоды только с долгами.
  * @param {Array} records
  * @returns {Record<number, { semester: number, passedRecords: Array, averageGrade: number | null }>}
  */
 export function buildSemestersSummary(records) {
-  // TODO: реализовать сводку по семестрам
-  return {};
+  const groups = new Map();
+  for (const record of Array.isArray(records) ? records : []) {
+    if (!isValidRecord(record)) continue;
+    if (!groups.has(record.semester)) groups.set(record.semester, []);
+    groups.get(record.semester).push(record);
+  }
+
+  const summary = {};
+  for (const [semester, rows] of groups) {
+    summary[semester] = summarize(semester, rows);
+  }
+  return summary;
 }
