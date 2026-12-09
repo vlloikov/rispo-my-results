@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+
+# Format only staged files; lint-staged updates the index and preserves
+# unstaged changes. A formatting error prevents the commit.
+npm run format:staged

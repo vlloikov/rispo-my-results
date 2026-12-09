@@ -5,11 +5,22 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test tests/*.test.js",
+    "test": "node --test",
     "test:public": "node --test tests/public.test.js",
-    "test:team": "node --test tests/team.test.js"
+    "test:team": "node --test tests/team.test.js",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "format:staged": "lint-staged",
+    "hooks:install": "git config --local core.hooksPath .githooks"
   },
   "engines": {
     "node": ">=18.0.0"
+  },
+  "devDependencies": {
+    "lint-staged": "15.5.2",
+    "prettier": "3.6.2"
+  },
+  "lint-staged": {
+    "*.{js,mjs,cjs,html,css,json,md}": "prettier --write"
   }
 }
