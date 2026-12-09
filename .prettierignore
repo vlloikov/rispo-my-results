@@ -1,0 +1,7 @@
+node_modules/
+coverage/
+dist/
+package-lock.json
+
+# Keep the provided public test suite unchanged.
+tests/public.test.js

@@ -1,0 +1,11 @@
+# Keep shell hooks executable on Windows, macOS and Linux.
+/.githooks/* text eol=lf
+
+# Consistent line endings for files managed by Prettier.
+*.js text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.json text eol=lf
+*.md text eol=lf
