@@ -5,3 +5,6 @@ package-lock.json
 
 # Keep the provided public test suite unchanged.
 tests/public.test.js
+
+# Keep the original dataset provided by the organizers unchanged.
+data/grades.json
