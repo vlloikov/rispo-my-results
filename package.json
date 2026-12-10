@@ -11,7 +11,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "format:staged": "lint-staged",
-    "hooks:install": "git config --local core.hooksPath .githooks"
+    "hooks:install": "git config --local core.hooksPath .githooks",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=src/logic.js"
   },
   "engines": {
     "node": ">=18.0.0"
