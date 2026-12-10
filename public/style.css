@@ -1,38 +1,215 @@
-:root {
-  --ink: #172e29;
-  --green: #00694e;
-  --line: #d5dfd6;
-  font-family: Inter, 'Segoe UI', Arial, sans-serif;
-  color: var(--ink);
+/*
+  Локальные шрифты. Montserrat Bold используется для заголовков и крупных показателей, Roboto
+  Regular и Medium — для интерфейса. font-display: swap разрешает сразу показать текст системным
+  шрифтом, пока загружается файл.
+*/
+@font-face {
+  font-family: Montserrat;
+  src: url('assets/Montserrat-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
 }
 
+@font-face {
+  font-family: Roboto;
+  src: url('assets/Roboto-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Roboto;
+  src: url('assets/Roboto-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-display: swap;
+}
+
+/*
+  Палитра СКФУ и базовый размер текста наследуются компонентами страницы. Переменные можно
+  переиспользовать, например один и тот же синий задаёт шапку, кнопки и заливку прогресса.
+*/
+:root {
+  color-scheme: light;
+  accent-color: var(--blue);
+  --ink: #000000;
+  --blue: #0013c7;
+  --line: #ced3eb;
+  --paper: #fff;
+  font:
+    16px/1.45 Roboto,
+    Arial,
+    sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+/*
+  При border-box внутренняя отбивка и рамка входят в заданную ширину. Это важно для полей
+  фильтра и карточек на телефоне.
+*/
 * {
-  margin: 0;
-  padding: 0;
   box-sizing: border-box;
 }
 
+/*
+  Скрипт переключает свойство hidden у карточек, таблицы и уведомлений. Это правило гарантирует,
+  что их собственные display: flex или grid не сделают скрытый блок видимым.
+*/
+[hidden] {
+  display: none !important;
+}
+
+/*
+  Страница — вертикальный flex-контейнер высотой как минимум с окно. Основное содержимое .page
+  занимает свободное место, поэтому на короткой странице подвал оказывается у нижнего края.
+*/
 body {
   margin: 0;
-  background: #f5f7f1;
-  color-scheme: light;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button,
+select {
+  cursor: pointer;
+}
+
+a {
+  color: var(--blue);
+}
+
+button {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  padding: 6px 12px;
+}
+
+/*
+  Общий контур помогает перемещаться клавишей Tab. У радиокнопки виден соседний span, поэтому
+  фокус input подсвечивает именно эту подпись.
+*/
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+input:focus-visible,
+.segments input:focus-visible + span {
+  outline: 3px solid #0013c7;
+  outline-offset: 3px;
+}
+
+/*
+  Один контейнер выравнивает шапку, основное содержимое и подвал по общей сетке. Размер
+  ограничен сверху, а на узком экране остаются боковые поля.
+*/
+.wrap {
+  width: min(1340px, calc(100% - 32px));
+  margin-inline: auto;
 }
 
 .mast {
-  background: #fff;
-  border-bottom: 1px solid var(--line);
+  color: var(--paper);
+  background: var(--blue);
+  border-bottom: 4px solid var(--line);
+}
+
+/* Декоративный слой ограничен шапкой. Содержимое находится поверх снега. */
+.mast {
+  position: relative;
+  isolation: isolate;
+}
+
+.mast__inner {
+  position: relative;
+  z-index: 1;
+}
+
+/*
+  inset растягивает слой до границ шапки. overflow обрезает снежинки при входе и выходе, а
+  pointer-events пропускает щелчки сквозь декоративный слой.
+*/
+.mast__snowfall {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  color: var(--paper);
+}
+
+/*
+  Каждая частица читает свои CSS-переменные из HTML. Длительность и задержка различаются, а
+  opacity постоянна: снег падает без мигания. Высота 100% нужна для расчёта длины пути.
+*/
+.mast__particle {
+  position: absolute;
+  left: var(--x);
+  top: 0;
+  height: 100%;
+  line-height: 1;
+  font-size: var(--size);
+  opacity: 0.65;
+  animation: header-snow var(--time) linear var(--delay) infinite;
+}
+
+/*
+  Процент в translate считается от высоты движущегося элемента. Она равна высоте шапки, поэтому
+  даже после изменения размера экрана частица проходит от верхнего края до нижнего.
+*/
+@keyframes header-snow {
+  from {
+    transform: translate(-5px, -18px);
+  }
+
+  to {
+    transform: translate(7px, 100%);
+  }
+}
+
+/*
+  На телефоне скрываем каждую вторую из девяти частиц. Остаются пять, и отдельный набор
+  элементов для мобильной версии не требуется.
+*/
+@media (max-width: 569px) {
+  .journal__table th:nth-child(2) {
+    display: none;
+  }
+}
+
+/*
+  Если пользователь уменьшил движение в системе, частицы получают статические позиции из HTML.
+  Декор остаётся видимым на разной высоте.
+*/
+@media (prefers-reduced-motion: reduce) {
+  .mast__particle {
+    animation: none;
+    top: var(--rest);
+    height: auto;
+  }
 }
 
 .mast__inner,
-.page,
-.footer {
-  width: min(1060px, calc(100% - 32px));
-  margin: auto;
-}
-
-.mast__inner,
-.footer,
-.period {
+.brand,
+.page__heading,
+.progress__heading,
+.filters__head,
+.footer__inner,
+.journal__tools {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -40,278 +217,832 @@ body {
 }
 
 .mast__inner {
-  height: 68px;
-  font-size: 0.85rem;
+  min-height: 66px;
 }
 
-.mast__brand {
-  display: flex;
+.brand {
+  display: inline-flex;
+  position: relative;
   align-items: center;
-  gap: 9px;
-  font-size: 1.55rem;
-  letter-spacing: -0.06em;
+  gap: 0.6rem;
+  padding: 6px 0;
+  font:
+    700 clamp(1.38rem, 2.8vw, 2.2rem) / 1 Montserrat,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.05em;
 }
 
-.mast__brand i {
-  background: var(--green);
-  color: #e1ff9f;
-  border-radius: 12px 12px 12px 3px;
-  padding: 0 10px 4px;
-  font: bold italic 30px Georgia;
+/*
+  clamp ограничивает ширину логотипа снизу и сверху, height: auto сохраняет пропорции. Две
+  снежинки у логотипа привязаны к .brand отдельно от падающего слоя.
+*/
+.brand__mark {
+  width: clamp(46px, 5vw, 70px);
+  height: auto;
+}
+
+.brand__flake {
+  position: absolute;
+  color: var(--paper);
+  line-height: 1;
+  pointer-events: none;
+}
+
+.brand__flake--one {
+  left: 0;
+  top: 17%;
+  font-size: 11px;
+}
+
+.brand__flake--two {
+  left: clamp(42px, 4.7vw, 66px);
+  top: 12%;
+  font-size: 8px;
 }
 
 .page {
-  padding: 36px 0 42px;
-  min-height: 75vh;
+  flex: 1;
+  padding-block: 22px 40px;
 }
 
-.eyebrow {
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  font-size: 0.68rem;
-  font-weight: 750;
-  color: #486659;
-  margin: 0 0 9px;
-}
-
-h1,
-h2,
-p {
-  margin-top: 0;
+/*
+  Базовая раскладка Mobile First ставит ID под заголовком. Позже медиазапрос для широкого окна
+  выстроит их рядом.
+*/
+.page__heading {
+  align-items: stretch;
+  flex-direction: column;
+  gap: 13px;
+  margin-bottom: 16px;
 }
 
 h1 {
-  font-size: clamp(2.4rem, 6vw, 4.7rem);
-  line-height: 1.05;
-  letter-spacing: -0.065em;
-  margin-bottom: 12px;
+  font-size: clamp(2rem, 4.5vw, 4.4rem);
+  line-height: 1.06;
+  letter-spacing: -0.056em;
 }
 
 h2 {
-  font-size: 1.45rem;
-  letter-spacing: -0.04em;
-  margin-bottom: 14px;
+  font-size: clamp(1.12rem, 1.7vw, 1.65rem);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
 }
 
-code {
-  color: #466454;
-  font-size: 0.82rem;
-}
-
-.period {
-  border-top: 1px solid var(--line);
-  margin: 24px 0 18px;
-  padding-top: 18px;
-  font-weight: 600;
-}
-
-.period select,
-button {
+/*
+  Акцентная левая граница отмечает идентификатор. Внутренний flex отделяет значение от кнопки
+  копирования, а перенос длинного ID защищает узкую карточку от переполнения.
+*/
+.identity {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
   background: white;
-  border: 1px solid #9cad9f;
-  border-radius: 9px;
-  color: var(--ink);
-  padding: 11px 14px;
-  font: inherit;
-  cursor: pointer;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--blue);
+  border-radius: 4px;
 }
 
-:focus-visible {
-  outline: 3px solid #7550cd;
-  outline-offset: 3px;
+.identity__label {
+  display: block;
+  color: #626262;
+  font-size: 0.82rem;
+  font-weight: 650;
 }
 
-.overview {
+.identity strong {
+  font-size: clamp(1rem, 2.2vw, 2.15rem);
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+.icon-button {
+  min-width: 42px;
+  min-height: 42px;
+  padding: 3px 8px;
+  font-size: 1.42rem;
+  line-height: 1;
+}
+
+.identity__copy {
+  background: transparent;
+  border-color: transparent;
+  font-size: 1.9rem;
+}
+
+/*
+  Плашка оформляется только при наличии текста. Таймер в copyId() очищает сообщение и тем самым
+  убирает плашку.
+*/
+.identity__feedback:not(:empty) {
+  position: absolute;
+  bottom: -13px;
+  right: 8px;
+  background: var(--blue);
+  color: white;
+  font-size: 0.75rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  z-index: 2;
+}
+
+/*
+  Две независимые сетки: summary отвечает за показатели семестра, board — за фильтры и
+  ведомость. В мобильной базе обе сетки одноколоночные.
+*/
+.summary,
+.board {
   display: grid;
   gap: 12px;
+}
+
+.summary {
+  margin-block: 0 16px;
+}
+
+.card,
+.notice,
+.document {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
 }
 
 .score,
 .progress,
-.journal {
-  border-radius: 20px;
-  padding: 24px;
+.filters,
+.journal,
+.notice,
+.document {
+  padding: 18px;
+}
+
+.score,
+.progress {
+  min-width: 0;
+  position: relative;
+  overflow: hidden;
 }
 
 .score {
-  position: relative;
-  overflow: hidden;
+  color: var(--blue);
+  background: var(--paper);
+  border: 1px solid var(--blue);
   isolation: isolate;
-  background: #075843;
-  color: white;
 }
 
-.score__orbit {
+/*
+  Диагонали справа нарисованы фоном псевдоэлемента. Отрицательный z-index и isolation родителя
+  помещают рисунок под текст внутри карточки.
+*/
+.score::after {
+  content: '';
   position: absolute;
   z-index: -1;
-  right: -65px;
-  top: -35px;
-  width: 210px;
-  height: 300px;
-  transform: rotate(36deg);
-  border-radius: 50%;
-  background: repeating-radial-gradient(
-    ellipse at center,
-    transparent 0 7px,
-    #87d99d88 8px 9px,
-    transparent 10px 14px
+  inset: 0 0 0 65%;
+  pointer-events: none;
+  background: linear-gradient(
+    116deg,
+    transparent 0 41%,
+    var(--line) 41% 57%,
+    transparent 57% 62%,
+    var(--blue) 62%
   );
-  mask-image: linear-gradient(90deg, transparent, #000 50%);
 }
 
-.score__number {
-  margin: 12px 0;
-  color: #d0f0b3;
+.metric {
+  font-size: clamp(2.25rem, 4.1vw, 4.2rem);
+  font-weight: 720;
+  letter-spacing: -0.065em;
+  line-height: 1.05;
+  white-space: nowrap;
 }
 
-.score__number b {
-  font-size: clamp(3.4rem, 7vw, 5rem);
-  letter-spacing: -0.075em;
-  color: #e0ffab;
+.score .metric {
+  margin-top: 12px;
 }
 
-.progress,
-.journal {
+.score small {
+  font-size: 0.77rem;
+}
+
+.progress {
   background: #fff;
-  border: 1px solid var(--line);
 }
 
-.progress strong {
-  font-size: 2rem;
+.progress__heading {
+  flex-wrap: wrap;
 }
 
-.progress progress {
-  display: block;
-  width: 100%;
-  height: 8px;
-  accent-color: var(--green);
-  margin: 14px 0;
+.progress__heading span {
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.87rem;
 }
 
-.journal {
-  margin-top: 16px;
-}
-
-.journal ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.journal__row {
-  border-top: 1px solid var(--line);
-  display: grid;
-  grid-template-columns: 1fr auto;
+.progress__body {
+  position: relative;
+  z-index: 1;
+  display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 0;
-  animation: arrive 0.32s ease-out;
+  gap: 16px;
+  margin-top: 12px;
 }
 
-.journal__subject {
-  overflow-wrap: anywhere;
+.meter {
+  position: relative;
+  flex: 1;
+  height: 19px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--line);
+}
+
+/*
+  JS записывает в width процент сданных дисциплин. Подпись процента находится рядом, а шкала
+  остаётся читаемой даже при нулевой заливке.
+*/
+.meter__fill {
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: var(--blue);
+}
+
+.progress__percentage {
+  color: var(--blue);
+  font:
+    700 0.88rem Montserrat,
+    Arial,
+    sans-serif;
+}
+
+.meter {
+  height: 10px;
+}
+
+.filters__head {
+  margin-bottom: 15px;
+}
+
+.filters__head h2 span {
+  color: var(--blue);
+}
+
+.link-button {
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--blue);
+  font-size: 0.88rem;
+  padding: 6px;
+}
+
+/*
+  Поля образуют сетку внутри aside. На средних экранах появляется вторая колонка, на больших вся
+  панель становится узкой боковой колонкой и поля снова идут сверху вниз.
+*/
+.filters__body {
+  display: grid;
+  gap: 13px;
+}
+
+label,
+legend {
+  font-size: 0.93rem;
   font-weight: 600;
 }
 
-.journal__subject small {
+select,
+.search {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+select {
   display: block;
+  min-height: 42px;
+  margin-top: 5px;
+  padding: 7px 10px;
+}
+
+fieldset {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.segments {
+  display: flex;
+  gap: 5px;
+  margin-top: 5px;
+}
+
+.segments label {
+  flex: 1;
+  position: relative;
+  text-align: center;
+  cursor: pointer;
+}
+
+/*
+  Радиокнопки и служебный счётчик визуально скрыты, но доступны экранному диктору. Радиокнопка
+  сохраняет клавиатурное управление.
+*/
+.segments input,
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.segments span {
+  display: grid;
+  place-items: center;
+  min-height: 38px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #fff;
+  font-weight: 550;
+}
+
+/*
+  Подпись окрашивается по состоянию соседнего input. JS читает значение формы, а оформление
+  выбора обновляется средствами CSS.
+*/
+.segments input:checked + span {
+  background: var(--blue);
+  color: white;
+  border-color: var(--blue);
+}
+
+.journal {
+  min-width: 0;
+}
+
+/*
+  Шапка ведомости допускает перенос. При недостатке места заголовок и инструменты поиска
+  располагаются на разных строках.
+*/
+.journal__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.journal__tools {
+  width: 100%;
+  gap: 8px;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  min-width: 0;
+}
+
+.search span {
+  transform: rotate(-45deg);
+  display: inline-block;
+  font-size: 1.3rem;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  min-height: 40px;
+  border: 0;
+  background: transparent;
+}
+
+.sort {
+  position: relative;
+}
+
+/*
+  Панель расположена абсолютно относительно .sort, поэтому при открытии списка строки таблицы не
+  сдвигаются. Класс управляет геометрией, а hidden переключает видимость.
+*/
+.sort__panel {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 5px);
+  right: 0;
+  width: 188px;
+  padding: 12px;
+  background: white;
+  border: 1px solid var(--line);
+  box-shadow: 0 7px 20px #00000018;
+  border-radius: 10px;
+}
+
+/*
+  Одна семантическая таблица используется на всех экранах. В узком окне скрываем ячейки формы
+  контроля; ту же подпись JS уже поместил под названием дисциплины.
+*/
+.journal__table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.94rem;
+}
+
+.journal__table th {
+  padding: 7px 8px;
+  background: var(--blue);
+  color: var(--paper);
+  font-size: 0.86rem;
+}
+
+.journal__table th:first-child {
+  border-radius: 7px 0 0 7px;
+}
+
+.journal__table th:last-child {
+  border-radius: 0 7px 7px 0;
+}
+
+.journal__table td {
+  padding: 11px 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.journal__table tr:last-child td {
+  border-bottom: 0;
+}
+
+.journal__table td:last-child,
+.journal__table th:last-child {
+  text-align: center;
+}
+
+.journal__table .journal__control {
+  display: none;
+}
+
+.subject {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1.28;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.subject__icon {
+  display: none;
+}
+
+.subject__control {
+  display: block;
+  font-size: 0.76rem;
+  color: #626262;
   font-weight: 400;
-  color: #566b61;
   margin-top: 4px;
 }
 
-.journal__grade {
-  background: #e8f4dc;
-  color: #315632;
+.grade {
+  display: inline-block;
+  border-radius: 7px;
+  min-width: 48px;
+  padding: 4px 8px;
+  background: var(--blue);
+  color: var(--paper);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/*
+  Базовый класс grade оформляет любой результат. Его БЭМ-модификатор выделяет задолженность
+  пунктиром, чтобы статус различался также по форме рамки.
+*/
+.grade--debt {
+  border: 1px dashed var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.journal__row:hover {
+  background: var(--paper);
+  box-shadow: inset 2px 0 var(--blue);
+}
+
+.journal__export {
+  display: inline-flex;
+  margin-top: 16px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  padding: 8px 16px;
   border-radius: 8px;
-  padding: 6px 10px;
-  font-weight: 650;
+  background: var(--blue);
+  color: var(--paper);
+  font-weight: 600;
+  text-decoration: none;
+}
+.journal__export:hover {
+  text-decoration: underline;
 }
 
-.journal__grade--debt {
-  background: #fbe9dd;
-  color: #844025;
+.journal__empty {
+  color: #626262;
+  margin: 14px 0;
 }
 
-.footer {
-  border-top: 1px solid var(--line);
-  padding: 20px 0;
-  font-size: 0.8rem;
-  color: #486659;
+.notice {
+  margin-bottom: 14px;
 }
 
-.footer span {
-  text-align: right;
+.notice button {
+  margin-top: 12px;
 }
 
-#status:not(:empty) {
-  border: 1px solid var(--line);
-  padding: 22px;
-  border-radius: 16px;
-  background: white;
-}
-
-#status:empty {
-  margin: 0;
-}
-
-#status[data-mode='loading']::before {
+/*
+  Статическая точка у сообщения означает ожидание данных. После сбоя load() снимает модификатор
+  загрузки и показывает кнопку повтора.
+*/
+.notice--loading p::before {
   content: '';
   display: inline-block;
   width: 10px;
   height: 10px;
-  margin-right: 10px;
+  background: var(--blue);
   border-radius: 50%;
-  background: var(--green);
-  animation: pulse 1s infinite alternate;
+  margin-right: 8px;
 }
 
-@keyframes pulse {
-  to {
-    opacity: 0.3;
+.footer {
+  position: relative;
+  overflow: hidden;
+  border-top: 1px solid var(--line);
+  background: white;
+}
+
+.footer__inner {
+  padding-block: 20px;
+  align-items: flex-start;
+  flex-direction: column;
+}
+
+.footer b {
+  font-size: 1.3rem;
+  letter-spacing: -0.04em;
+}
+
+.footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  z-index: 1;
+}
+
+.footer a {
+  font-size: 0.82rem;
+  text-underline-offset: 3px;
+}
+
+.document {
+  width: min(440px, calc(100% - 32px));
+  color: var(--ink);
+  box-shadow: 0 16px 70px #00000018;
+}
+
+.document p {
+  margin: 15px 0;
+}
+
+/*
+  Браузер создаёт подложку при вызове showModal(). Затемнение визуально отделяет документ от
+  кабинета.
+*/
+.document::backdrop {
+  background: #00000066;
+}
+
+/*
+  С этой ширины хватает места на отдельную колонку формы контроля. Выключаем мобильную подпись,
+  показываем ячейку и иконку предмета, размещаем карточки сводки в ряд.
+*/
+@media (min-width: 570px) {
+  .journal__table .journal__control {
+    display: table-cell;
+  }
+
+  .subject__control {
+    display: none;
+  }
+
+  .subject__icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 38px;
+    height: 38px;
+    background: var(--blue);
+    color: var(--paper);
+    border-radius: 9px;
+    font:
+      700 1.15rem/1 'Segoe UI',
+      sans-serif;
+  }
+
+  .filters__body {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .summary {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .footer__inner {
+    flex-direction: row;
+    align-items: center;
   }
 }
 
-@keyframes arrive {
-  from {
-    opacity: 0;
-    transform: translateY(5px);
+/*
+  Настольная раскладка: фильтры переходят в левую колонку, журнал занимает остальное место.
+  minmax(0, 1fr) позволяет широкой ячейке с названием дисциплины сжиматься.
+*/
+@media (min-width: 850px) {
+  .wrap {
+    width: min(1340px, calc(100% - 64px));
   }
-}
 
-@media (min-width: 700px) {
+  .mast__inner {
+    min-height: 94px;
+  }
+
   .page {
-    padding-top: 48px;
+    padding-block: 22px 46px;
   }
 
   .page__heading {
+    flex-direction: row;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+
+  .identity {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    background: white;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--blue);
+    border-radius: 4px;
   }
 
-  .overview {
-    grid-template-columns: 1.45fr 1fr;
+  .summary,
+  .board {
+    gap: 16px;
+  }
+
+  .summary {
+    margin-bottom: 21px;
+  }
+
+  .board {
+    grid-template-columns: minmax(232px, 0.34fr) minmax(0, 1fr);
   }
 
   .score,
   .progress,
+  .filters,
   .journal {
-    padding: 28px 32px;
+    padding: clamp(17px, 1.7vw, 28px);
   }
 
-  .score__orbit {
-    width: 280px;
+  .filters__body {
+    grid-template-columns: 1fr;
+    gap: 17px;
   }
 
-  .journal__row {
-    padding: 13px 0;
+  .journal__tools {
+    width: min(39%, 350px);
+    min-width: 170px;
+  }
+
+  .journal__table td {
+    padding-block: 13px;
+  }
+
+  .grade {
+    min-width: 70px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *,
-  *::before {
+  *::before,
+  *::after {
     animation: none !important;
+    transition: none !important;
   }
+}
+
+/*
+  На широком экране увеличиваем размер шрифта ведомости и отступы строк. Состав данных и порядок
+  элементов остаются теми же.
+*/
+@media (min-width: 1000px) {
+  .journal__table {
+    font-size: clamp(1rem, 1.35vw, 1.3rem);
+  }
+
+  .journal__table th {
+    font-size: 1rem;
+  }
+
+  .journal__table td {
+    padding-block: 12px;
+  }
+
+  .subject__icon {
+    width: 43px;
+    height: 43px;
+  }
+
+  .progress__heading span,
+  .identity__label {
+    font-size: 1rem;
+  }
+
+  .footer a {
+    font-size: 0.95rem;
+  }
+}
+
+h1,
+h2,
+.metric,
+.brand b,
+.footer b {
+  font-family: Montserrat, Arial, sans-serif;
+  font-weight: 700;
+}
+
+.mast__product {
+  font-size: clamp(0.8rem, 1.5vw, 1.06rem);
+  font-weight: 500;
+  color: var(--paper);
+}
+
+.heading__context {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: 500;
+}
+
+.identity strong {
+  color: var(--blue);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress {
+  border-top: 3px solid var(--blue);
+}
+
+.footer {
+  border-top: 2px solid var(--blue);
+}
+
+.footer b {
+  color: var(--blue);
+}
+
+@media (min-width: 850px) {
+  .page {
+    padding-top: 32px;
+  }
+
+  .page__heading {
+    margin-bottom: 24px;
+  }
+}
+
+.heading__context {
+  color: var(--blue);
+  letter-spacing: 0.04em;
 }
