@@ -2,58 +2,250 @@
 <html lang="ru">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0013c7" />
     <title>Мои результаты · DeepTalk</title>
     <link rel="stylesheet" href="style.css" />
   </head>
 
   <body>
     <header class="mast">
-      <div class="mast__inner">
-        <strong class="mast__brand"><i aria-hidden="true">d</i> DeepTalk</strong
-        ><span>Личный кабинет</span>
+      <!-- Отдельный декоративный слой. У каждой снежинки заданы горизонтальная позиция, размер,
+        длительность падения, сдвиг старта и высота покоя. Отрицательная задержка начинает
+        движение с разных участков траектории. В режиме уменьшенного движения CSS использует
+        высоту покоя. -->
+      <div class="mast__snowfall" aria-hidden="true">
+        <span
+          class="mast__particle"
+          style="--x: 7%; --size: 12px; --time: 10s; --delay: -3s; --rest: 16%"
+          >❄︎</span
+        >
+        <span
+          class="mast__particle"
+          style="--x: 18%; --size: 9px; --time: 13s; --delay: -9s; --rest: 35%"
+          >❄︎</span
+        >
+        <span
+          class="mast__particle"
+          style="--x: 30%; --size: 14px; --time: 12s; --delay: -5s; --rest: 54%"
+          >❄︎</span
+        >
+        <span
+          class="mast__particle"
+          style="--x: 40%; --size: 9px; --time: 14s; --delay: -12s; --rest: 73%"
+          >❄︎</span
+        >
+        <span
+          class="mast__particle"
+          style="--x: 50%; --size: 13px; --time: 11s; --delay: -7s; --rest: 18%"
+          >❄︎</span
+        >
+        <span
+          class="mast__particle"
+          style="--x: 61%; --size: 10px; --time: 14s; --delay: -3s; --rest: 37%"
+          >❄︎</span
+        >
+        <span
+          class="mast__particle"
+          style="--x: 71%; --size: 14px; --time: 13s; --delay: -8s; --rest: 56%"
+          >❄︎</span
+        >
+        <span
+          class="mast__particle"
+          style="--x: 82%; --size: 10px; --time: 15s; --delay: -12s; --rest: 1%"
+          >❄︎</span
+        >
+        <span
+          class="mast__particle"
+          style="--x: 93%; --size: 11px; --time: 12s; --delay: -2s; --rest: 20%"
+          >❄︎</span
+        >
+      </div>
+      <div class="mast__inner wrap">
+        <!-- Название DeepTalk уже написано рядом со знаком, поэтому у картинки пустой alt. Две
+             снежинки рядом с логотипом статичны и скрыты от экранных дикторов. -->
+        <div class="brand">
+          <img class="brand__mark" src="assets/winter-mark.png" alt="" />
+          <b>DeepTalk</b>
+          <span class="brand__flake brand__flake--one" aria-hidden="true">❄︎</span>
+          <span class="brand__flake brand__flake--two" aria-hidden="true">❄︎</span>
+        </div>
+        <span class="mast__product">Учебный прототип</span>
       </div>
     </header>
-    <main class="page">
+    <main class="page wrap">
       <div class="page__heading">
-        <div>
-          <p class="eyebrow">Учебный кабинет</p>
+        <div class="heading">
+          <span class="heading__context">Личный кабинет</span>
           <h1>Мои результаты</h1>
         </div>
-        <code id="student"></code>
-      </div>
-      <div class="period">
-        <label for="semester">Учебный период</label
-        ><select id="semester" disabled>
-          <option value="1">1 семестр</option>
-        </select>
-      </div>
-      <p role="status" id="status">Загружаем результаты…</p>
-      <button id="retry" hidden>Повторить загрузку</button>
-      <section id="results" hidden aria-label="Результаты семестра">
-        <div class="overview">
-          <article class="score">
-            <div class="score__orbit" aria-hidden="true"></div>
-            <span>Средний балл</span>
-            <div class="score__number"><b id="average"></b> / 5</div>
-            <small id="basis"></small>
-          </article>
-          <article class="progress">
-            <p class="eyebrow">Успеваемость</p>
-            <h2>Сдано дисциплин</h2>
-            <strong id="count"></strong
-            ><progress id="meter" aria-label="Доля сданных дисциплин"></progress
-            ><small id="debt"></small>
-          </article>
+        <!-- До проверки выгрузки блок скрыт. load() записывает сюда только student_id. У кнопки
+             копирования есть доступное имя, а результат операции озвучивается через role="status". -->
+        <div class="identity" id="identity" hidden>
+          <div><span class="identity__label">ID студента</span><strong id="student"></strong></div>
+          <button
+            class="icon-button identity__copy"
+            id="copy"
+            aria-label="Скопировать ID студента"
+            title="Скопировать ID студента"
+          >
+            ⧉</button
+          ><span class="identity__feedback" role="status" id="feedback"></span>
         </div>
-        <section class="journal">
-          <p class="eyebrow">Ведомость</p>
-          <h2>Дисциплины семестра</h2>
-          <ul id="rows"></ul>
+      </div>
+      <!-- Этот текст виден ещё до запуска скрипта. Пока идёт загрузка, рабочая область скрыта. При
+         ошибке app.js заменяет сообщение и показывает кнопку повторного запроса. -->
+      <div class="notice" id="notice">
+        <p role="status" id="message">Загружаем результаты…</p>
+        <button id="retry" hidden>Повторить загрузку</button>
+      </div>
+      <div id="workspace" hidden>
+        <!-- Обе карточки относятся ко всему выбранному семестру. Поиск и дополнительные фильтры
+             ниже изменяют только ведомость. -->
+        <section class="summary" aria-label="Итоги семестра" id="summary">
+          <!-- Для числового среднего скрипт показывает значение и шкалу / 5. Если расчёт вернул
+                 null, он показывает прочерк и пояснение в элементе basis. -->
+          <article class="card score">
+            <h2>Средний балл</h2>
+            <p class="metric"><strong id="average">—</strong><span id="scale"> / 5</span></p>
+            <small id="basis" hidden>Нет положительных числовых оценок</small>
+          </article>
+          <article class="card progress">
+            <div class="progress__heading">
+              <h2>Сдано дисциплин</h2>
+              <span id="debt"></span>
+            </div>
+            <!-- Одно значение процента используется трижды: для ширины заливки, видимой подписи и
+                     атрибута aria-valuenow. Так визуальное и озвучиваемое значения совпадают. -->
+            <div class="progress__body">
+              <strong id="count" class="metric"></strong>
+              <div
+                class="meter"
+                role="progressbar"
+                aria-label="Сдано дисциплин"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                id="meter"
+              >
+                <div class="meter__fill" id="fill"></div>
+              </div>
+              <span id="percentage" class="progress__percentage"></span>
+            </div>
+          </article>
         </section>
-      </section>
+        <div class="board">
+          <aside class="card filters" aria-labelledby="filter-title">
+            <div class="filters__head">
+              <h2 id="filter-title"><span aria-hidden="true">☷</span> Фильтры</h2>
+              <button class="link-button" id="reset">Сбросить</button>
+            </div>
+            <!-- Элементы с атрибутом name образуют набор параметров FormData. Семестры и формы
+                     контроля заполняются после чтения JSON. Кнопка сброса стоит вне формы: её
+                     поведение задаёт обработчик в app.js. -->
+            <form class="filters__body" id="filters">
+              <label
+                >Семестр<select id="semester" name="semester">
+                  <option value="1">1 семестр</option>
+                </select></label
+              >
+              <label
+                >Форма контроля<select id="control" name="control">
+                  <option value="">Все</option>
+                </select></label
+              >
+              <fieldset>
+                <legend>Оценка</legend>
+                <!-- makeSegments() создаёт группу радиокнопок. fieldset и legend связывают
+                             варианты с названием фильтра; тот же приём используется ниже для статуса. -->
+                <div class="segments" id="grades"></div>
+              </fieldset>
+              <fieldset>
+                <legend>Статус</legend>
+                <div class="segments" id="statuses"></div>
+              </fieldset>
+            </form>
+          </aside>
+          <section class="card journal" aria-labelledby="journal-title">
+            <div class="journal__head">
+              <h2 id="journal-title">Дисциплины семестра</h2>
+              <!-- Поиск обновляет строки при вводе. Кнопка сортировки раскрывает отдельный список;
+                         aria-controls указывает на панель, а aria-expanded отражает её текущее
+                         состояние. -->
+              <div class="journal__tools">
+                <label class="search"
+                  ><span aria-hidden="true">⚲</span
+                  ><input
+                    type="search"
+                    id="query"
+                    aria-label="Найти дисциплину"
+                    placeholder="Найти дисциплину"
+                /></label>
+                <div class="sort">
+                  <button
+                    class="icon-button"
+                    id="sort-toggle"
+                    aria-label="Сортировка"
+                    title="Сортировка"
+                    aria-controls="sort-panel"
+                    aria-expanded="false"
+                  >
+                    ⇅
+                  </button>
+                  <div class="sort__panel" id="sort-panel" hidden>
+                    <label
+                      >Сортировка<select id="sort">
+                        <option value="">Как в ведомости</option>
+                        <option value="asc">Название: А → Я</option>
+                        <option value="desc">Название: Я → А</option>
+                      </select></label
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Скрытый визуально счётчик сообщает экранному диктору, сколько строк осталось после
+                     применения условий. -->
+            <p id="result-info" class="visually-hidden" role="status"></p>
+            <table class="journal__table" id="table">
+              <thead>
+                <tr>
+                  <th scope="col">Дисциплина</th>
+                  <th scope="col">Контроль</th>
+                  <th scope="col">Результат</th>
+                </tr>
+              </thead>
+              <!-- При каждом вызове renderGrades() сюда целиком подставляются строки выбранной выборки.
+                         Заголовки колонок остаются на месте. -->
+              <tbody id="rows"></tbody>
+            </table>
+            <!-- Один блок используется для двух ситуаций: в семестре вообще нет валидных записей 
+                     или записи есть, но ни одна не подходит под условия поиска. -->
+            <p class="journal__empty" id="empty" hidden></p>
+            <!-- Браузер сохраняет CSV по обычной ссылке с атрибутом download. -->
+            <a class="journal__export" id="export-csv" download hidden>Скачать оценки (CSV)</a>
+          </section>
+        </div>
+      </div>
     </main>
-    <footer class="footer">DeepTalk <span>Цифровая образовательная среда</span></footer>
+    <footer class="footer">
+      <div class="wrap footer__inner">
+        <b>DeepTalk</b>
+        <!-- Фрагмент адреса каждой ссылки служит ключом в объекте documents. По этому ключу app.js
+             выбирает заголовок и текст для общего диалога внизу страницы. -->
+        <nav aria-label="Документы">
+          <a href="#privacy">Политика конфиденциальности</a
+          ><a href="#terms">Пользовательское соглашение</a
+          ><a href="#cookies">Политика использования cookies</a>
+        </nav>
+      </div>
+    </footer>
+    <!-- showModal() открывает встроенное модальное окно браузера. Форма с method="dialog"
+      закрывает его по кнопке; autofocus переводит фокус на эту кнопку. -->
+    <dialog id="document" class="document" aria-labelledby="document-title">
+      <h2 id="document-title"></h2>
+      <p id="document-text"></p>
+      <form method="dialog"><button autofocus>Закрыть</button></form>
+    </dialog>
 
     <script type="module" src="app.js"></script>
   </body>
