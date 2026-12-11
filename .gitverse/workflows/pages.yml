@@ -1,0 +1,66 @@
+name: Publish widget
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Prepare static site
+    if: ${{ gitverse.ref_name == 'main' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run automated tests
+        run: npm test
+
+      - name: Prepare static site
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mkdir -p dist/pages/src dist/pages/data
+          cp -R public/. dist/pages/
+          cp src/logic.js dist/pages/src/
+          cp data/grades.json dist/pages/data/
+
+          # Project Pages run under a repository-specific URL prefix.
+          # Adapt only the published copy; local development remains unchanged.
+          sed -i \
+            -e "s|'/src/logic.js'|'./src/logic.js'|g" \
+            -e "s|'/data/grades.json'|'./data/grades.json'|g" \
+            dist/pages/app.js
+
+          for file in index.html style.css app.js src/logic.js data/grades.json; do
+            test -s "dist/pages/$file" || { echo "Missing site file: $file"; exit 1; }
+          done
+
+          find dist/pages -type f -print
+
+      - name: Upload Pages artifact
+        uses: gitverse/upload-pages-artifact@v1.0.0
+        with:
+          path: dist/pages
+
+  deploy:
+    name: Deploy to GitVerse Pages
+    needs: build
+    if: ${{ gitverse.ref_name == 'main' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish widget
+        uses: gitverse/deploy-pages@v1.0.0
