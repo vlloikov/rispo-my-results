@@ -4,8 +4,8 @@ import { buildSemestersSummary, isDebt, isValidRecord, normalizeGrade } from '/s
 // распознают долги и считают статистику. Здесь результат расчёта связывается с HTML через id.
 const byId = (id) => document.getElementById(id);
 const form = byId('filters');
-// Сводка округляется до десятых. Локализатор сохраняет один знак даже у целой оценки.
-const displayDigits = 1;
+// Сводка округляется до сотых. Локализатор сохраняет два знака даже у целой оценки.
+const displayDigits = 2;
 const number = new Intl.NumberFormat('ru-RU', {
   minimumFractionDigits: displayDigits,
   maximumFractionDigits: displayDigits
