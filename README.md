@@ -221,4 +221,11 @@ npm test
 
 ## Демонстрация
 
-В текущей версии виджет доступен для локальной демонстрации после запуска `npm start`. Публичная демо-версия пока не размещена; публикация на GitVerse Pages запланирована отдельно.
+Публичные версии виджета:
+
+- **GitVerse Pages (основная версия):** [Открыть виджет](https://vlloikov.gitverse.site/rispo-my-results/).
+- **GitHub Pages (резервная версия):** [Открыть виджет](https://vlloikov.github.io/rispo-my-results/).
+
+Резервная копия исходного кода: [vlloikov/rispo-my-results на GitHub](https://github.com/vlloikov/rispo-my-results).
+
+Для локальной демонстрации используйте команду `npm start`.
